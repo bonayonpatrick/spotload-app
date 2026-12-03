@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import option_card %}
+
+{% block content %}
+<main class="home-container">
+    <div class="hero">
+        <div class="hero-icon"><i class="bi bi-music-note-list"></i></div>
+        <h1>What do you want to convert?</h1>
+        <p>Choose a music platform to get started.</p>
+    </div>
+
+    <div class="row g-3">
+        {{ option_card(url_for('spotify_choose'), "spotify", "spotify-icon", "Spotify to YouTube", "Find your Spotify track on YouTube and download it.") }}
+        {{ option_card(url_for('youtube_choose'), "youtube", "youtube-icon", "YouTube to Spotify", "Find your YouTube track on Spotify and download it.") }}
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{# Layout shared by the Spotify and YouTube search pages. #}
+{% block content %}
+<div class="main-container">
+    {% block selected %}{% endblock %}
+    
+    <h1 class="page-title text-center mb-2">{% block heading %}{% endblock %}</h1>
+    <p class="text-center text-muted mb-4">{% block subheading %}{% endblock %}</p>
+
+    <form id="searchForm" class="search-box d-flex mb-4">
+        <input type="text" class="form-control" id="searchInput" placeholder="Search songs, artists..." value="{{ search_query }}" maxlength="200" autocomplete="off" aria-label="Search">
+        <button type="submit" class="btn btn-primary" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 class="fw-bold mb-0">Search Results</h6>
+        <small class="text-muted">{{ tracks | length }} tracks</small>
+    </div>
+
+    <ul class="list-group track-list">{% block rows %}{% endblock %}</ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='search.js') }}"></script>
+{% endblock %}

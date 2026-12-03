@@ -1,0 +1,64 @@
+{% macro art(url) %}
+    {% if url %}<img src="{{ url }}" alt="" class="track-art me-3" loading="lazy">
+    {% else %}<div class="track-art track-art-empty me-3"><i class="bi bi-music-note"></i></div>{% endif %}
+{% endmacro %}
+
+{% macro track_info(track) %}
+    <div class="track-info">
+        <h6>{{ track.title }}</h6>
+        <small>{{ track.artists | join(", ") }}</small>
+    </div>
+{% endmacro %}
+
+{% macro source_icon(track, source) %}
+    {% if source == "spotify" %}
+        {% set icon, label = "spotify", "Spotify" %}
+    {% elif track.is_ytm %}
+        {% set icon, label = "ytmusic", "YouTube Music" %}
+    {% else %}
+        {% set icon, label = "youtube", "YouTube" %}
+    {% endif %}
+
+    <img src="{{ url_for('static', filename='icons/' ~ icon ~ '.svg') }}" alt="{{ label }}" title="{{ label }}" class="track-icon">
+{% endmacro %}
+
+{% macro selected_track(label, track, source) %}
+    <div class="selected-track">
+        <div class="selected-label"><i class="bi bi-check-circle-fill text-success me-1"></i>Selected {{ label }} Track</div>
+        <div class="d-flex align-items-center">{{ art(track.album_art_url) }}{{ track_info(track) }}{{ source_icon(track, source) }}</div>
+    </div>
+{% endmacro %}
+
+{% macro track_row(track, href, source=None) %}
+    <li class="list-group-item track-item">
+        <a href="{{ href }}" class="track-link">
+            {{ art(track.album_art_url) }}
+            {{ track_info(track) }}
+            {% if source %}{{ source_icon(track, source) }}{% endif %}
+            <i class="bi bi-chevron-right text-muted ms-2"></i>
+        </a>
+    </li>
+{% endmacro %}
+
+{% macro empty_state(query) %}
+    <li class="list-group-item empty-state">
+        <i class="bi bi-music-note-list fs-1 d-block mb-2"></i>
+        {% if query %}<h6>No tracks found</h6><small>Try searching for another song or artist.</small>
+        {% else %}<h6>Search for a track</h6><small>Type a song or artist, or paste a link above.</small>{% endif %}
+    </li>
+{% endmacro %}
+
+{% macro option_card(href, icon, color, title, description) %}
+    <div class="col-12">
+        <a href="{{ href }}" class="option-card">
+            <div class="option-icon {{ color }}">
+                <img src="{{ url_for('static', filename='icons/' ~ icon ~ '.svg') }}" alt="" width="26" height="26">
+            </div>
+            <div class="option-content">
+                <div class="option-title">{{ title }}</div>
+                <p class="option-description">{{ description }}</p>
+            </div>
+            <i class="bi bi-chevron-right option-arrow"></i>
+        </a>
+    </div>
+{% endmacro %}

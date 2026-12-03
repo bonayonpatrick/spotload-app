@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import source_icon %}
+{% block content %}
+{% set track = spotify_track or youtube_track %}
+<div class="main-container" id="buildSong" data-payload='{{ {"spotify_track": spotify_track, "youtube_track": youtube_track, "bitrates": bitrates} | tojson }}'>
+    <div class="track-card">
+
+        <div class="text-center">
+            <img id="albumArt" class="album-art" alt="Album art" {% if track.album_art_url %}src="{{ track.album_art_url }}"{% else %}hidden{% endif %}>
+            <h4 class="track-title" id="trackTitle">{{ track.title }}</h4>
+            <div class="track-artists">{{ track.artists | join(", ") }}</div>
+        </div>
+
+        <div class="metadata">
+            <div class="section-label"><i class="bi bi-info-circle me-1"></i>Track Information</div>
+            <div class="metadata-grid">
+                <div class="metadata-item">
+                    <span class="metadata-label">Album</span>
+                    <div class="metadata-value" id="albumName">{{ track.album or "Unknown" }}</div>
+                </div>
+                <div class="metadata-item">
+                    <span class="metadata-label">Artist</span>
+                    <div class="metadata-value">{{ track.artists | join(", ") }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="audio-source">
+            <div class="section-label"><i class="bi bi-soundwave me-1"></i>Audio Source</div>
+            <div class="d-flex align-items-center">
+                <div class="audio-source-content"><div class="fw-semibold audio-filename" id="audioFilename"></div></div>
+                {{ source_icon(youtube_track, "youtube") }}
+            </div>
+        </div>
+
+        {% if spotify_track %}
+        <div class="mt-4">
+            <div class="section-label">Download Preferences</div>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="useSpotTitle" checked><label class="form-check-label" for="useSpotTitle">Use Spotify Title</label></div>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="useSpotAlbum" checked><label class="form-check-label" for="useSpotAlbum">Use Spotify Album</label></div>
+        </div>
+        {% endif %}
+
+        <div class="format-section">
+            <div class="section-label"><i class="bi bi-file-music me-1"></i>Music Format</div>
+            <select class="form-select format-select" id="musicFormat">
+                {% for audio_format in bitrates %}<option value="{{ audio_format }}">{{ audio_format | upper }}</option>{% endfor %}
+            </select>
+
+            <div class="mt-3">
+                <div class="section-label">Audio Bitrate</div>
+                <select class="form-select format-select" id="musicBitrate"></select>
+            </div>
+        </div>
+
+        <button class="btn btn-primary download-btn" id="download"><i class="bi bi-download me-2"></i>Download</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='build_song.js') }}"></script>
+{% endblock %}

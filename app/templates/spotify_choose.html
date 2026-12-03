@@ -1,0 +1,27 @@
+{% extends "choose.html" %}
+{% from "_macros.html" import art, track_info, source_icon, selected_track, track_row, empty_state %}
+
+{% block selected %}{% if youtube_track %}{{ selected_track("YouTube", youtube_track, "youtube") }}{% endif %}{% endblock %}
+{% block heading %}Choose a Spotify Track{% endblock %}
+{% block subheading %}Search and select the track metadata you want to download.{% endblock %}
+
+{% block rows %}
+    {% for track in tracks %}
+        {% if youtube_track %}
+            {{ track_row(track, url_for('build_song', payload={'spotify_track': track, 'youtube_track': youtube_track} | tojson), "spotify") }}
+        {% else %}
+            {{ track_row(track, url_for('youtube_choose', search=track.artists | join(', ') ~ ' - ' ~ track.title, payload={'spotify_track': track} | tojson), "spotify") }}
+        {% endif %}
+    {% endfor %}
+
+    {% if youtube_track %}
+        <li class="list-group-item track-item">
+            <a href="{{ url_for('build_song', payload={'youtube_track': youtube_track} | tojson) }}" class="track-link">
+                {{ art(youtube_track.album_art_url) }}{{ track_info(youtube_track) }}
+                <div class="text-end ms-2"><i class="bi bi-slash-circle text-muted"></i><div class="text-muted fallback-label">Fallback</div></div>
+            </a>
+        </li>
+    {% endif %}
+
+    {% if not tracks and not youtube_track and not error %}{{ empty_state(search_query) }}{% endif %}
+{% endblock %}

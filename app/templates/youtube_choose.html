@@ -1,0 +1,18 @@
+{% extends "choose.html" %}
+{% from "_macros.html" import selected_track, track_row, empty_state %}
+
+{% block selected %}{% if spotify_track %}{{ selected_track("Spotify", spotify_track, "spotify") }}{% endif %}{% endblock %}
+{% block heading %}Choose a YouTube Track{% endblock %}
+{% block subheading %}Search and select the audio source you want to use.{% endblock %}
+
+{% block rows %}
+    {% for track in tracks %}
+        {% if spotify_track %}
+            {{ track_row(track, url_for('build_song', payload={'spotify_track': spotify_track, 'youtube_track': track} | tojson), "youtube") }}
+        {% else %}
+            {{ track_row(track, url_for('spotify_choose', search=track.artists | join(', ') ~ ' - ' ~ track.title, payload={'youtube_track': track} | tojson), "youtube") }}
+        {% endif %}
+    {% endfor %}
+
+    {% if not tracks and not error %}{{ empty_state(search_query) }}{% endif %}
+{% endblock %}

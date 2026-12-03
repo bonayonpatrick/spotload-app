@@ -1,0 +1,8 @@
+spotipy==2.22.1
+ytmusicapi
+pathvalidate==2.5.2
+mutagen==1.46.0
+requests
+flask
+gunicorn
+python-dotenv
