@@ -42,7 +42,7 @@
         {% endif %}
 
         <div class="format-section">
-            <div class="section-label"><i class="bi bi-file-music me-1"></i>Music Format</div>
+            <div class="section-label">Music Format</div>
             <select class="form-select format-select" id="musicFormat">
                 {% for audio_format in bitrates %}<option value="{{ audio_format }}">{{ audio_format | upper }}</option>{% endfor %}
             </select>
