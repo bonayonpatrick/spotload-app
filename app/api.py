@@ -74,8 +74,7 @@ def ping():
 def spotify_choose():
     youtube_track = load_track(YoutubeTrack, get_payload(required=False).get("youtube_track"))
     query, tracks, error = run_search(spotify_search)
-    # show_fallback = bool(youtube_track) and not any((track["similarity"] or 0) >= FALLBACK_MIN_SIMILARITY for track in tracks)
-    return render_template("spotify_choose.html", search_query=query, tracks=tracks, youtube_track=youtube_track, show_fallback=True, error=error)
+    return render_template("spotify_choose.html", search_query=query, tracks=tracks, youtube_track=youtube_track, error=error)
 
 
 @app.get("/youtube_choose")

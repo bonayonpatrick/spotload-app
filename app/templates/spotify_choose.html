@@ -14,7 +14,7 @@
         {% endif %}
     {% endfor %}
 
-    {% if show_fallback %}
+    {% if youtube_track %}
         <li class="list-group-item track-item">
             <a href="{{ url_for('build_song', payload={'youtube_track': youtube_track} | tojson) }}" class="track-link">
                 {{ art(youtube_track.album_art_url) }}{{ track_info(youtube_track) }}
@@ -26,5 +26,5 @@
         </li>
     {% endif %}
 
-    {% if not tracks and not show_fallback and not error %}{{ empty_state(search_query) }}{% endif %}
+    {% if not tracks and not youtube_track and not error %}{{ empty_state(search_query) }}{% endif %}
 {% endblock %}
