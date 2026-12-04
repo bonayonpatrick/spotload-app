@@ -15,7 +15,6 @@ SPOTIFY_CLIENT_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET")
 if not (SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET): logger.warning("SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET are not set.")
 
 CONVERTER_URL = os.environ.get("CONVERTER_URL", "https://spotload-convert.bonayonpatrick.workers.dev/")
-ALLOWED_DOWNLOAD_HOSTS = tuple(h.strip().lower() for h in os.environ.get("ALLOWED_DOWNLOAD_HOSTS", "").split(",") if h.strip())
 
 REQUEST_TIMEOUT = 10  # seconds, for every outgoing HTTP request
 CONVERT_TIMEOUT = int(os.environ.get("CONVERT_TIMEOUT", 30))  # max seconds to wait for the converter
