@@ -18,7 +18,10 @@
         <li class="list-group-item track-item">
             <a href="{{ url_for('build_song', payload={'youtube_track': youtube_track} | tojson) }}" class="track-link">
                 {{ art(youtube_track.album_art_url) }}{{ track_info(youtube_track) }}
-                <div class="text-end ms-2"><i class="bi bi-slash-circle text-muted"></i><div class="text-muted fallback-label">Fallback</div></div>
+                <div class="text-end ms-2 text-center">
+                    <i class="bi bi-slash-circle text-muted"></i>
+                    <div class="text-muted fallback-label">Fallback</div>
+                </div>
             </a>
         </li>
     {% endif %}
