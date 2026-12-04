@@ -39,6 +39,7 @@ def load_track(track_class: type, data) -> Optional[dict]:
 
 def run_search(search: Callable) -> tuple[str, list[dict], Optional[str]]:
     query = request.args.get("search", "").strip()[:200]
+    logger.info(f"Searching for {query!r} using {search.__name__}...")
     try: return query, [track.json() for track in search(query)], None
     except Exception:
         logger.exception(f"Search failed for {query!r}")
