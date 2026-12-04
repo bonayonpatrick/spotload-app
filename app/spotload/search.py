@@ -29,7 +29,8 @@ def youtube_search(query: str, max_duration: int = MAX_TRACK_SECONDS) -> list[Yo
         if not track or not track.artists: continue
         if track.duration and track.duration > max_duration: continue
         tracks.append(track)
-    return tracks
+        
+    return sorted(tracks, key=lambda track: not track.is_ytm)  # YouTube Music songs first, videos last
 
 # this is experimental and not used by the web app yet
 def best_youtube_match(track: SpotifyTrack, max_delta: int = 5) -> Optional[YoutubeTrack]:
