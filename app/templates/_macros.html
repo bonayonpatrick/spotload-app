@@ -37,7 +37,9 @@
         <a href="{{ href }}" class="track-link">
             {{ art(track.album_art_url) }}
             {{ track_info(track) }}
-            {% if score is not none %}<span class="similarity-badge" title="Match score">{{ score }}%</span>{% endif %}
+            {% if score is not none %}
+                <!-- <span class="similarity-badge" title="Match score">{{ score }}%</span> -->
+            {% endif %}
             {% if source %}{{ source_icon(track, source) }}{% endif %}
             <i class="bi bi-chevron-right text-muted ms-2"></i>
         </a>
