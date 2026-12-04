@@ -63,6 +63,9 @@ body { background: #f4f6f9; color: #212529; }
 .format-select { padding: 12px; border-radius: 10px; font-weight: 600; }
 
 .track-icon { width: 20px; height: 20px; margin-left: 12px; flex-shrink: 0; object-fit: contain; }
+.track-item.has-similarity { background: var(--sim-bg); }
+.track-item.has-similarity:hover { filter: brightness(.97); }
+.similarity-badge { flex-shrink: 0; margin-left: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .8); color: var(--sim-fg); font-size: .8rem; font-weight: 700; }
 
 @media (max-width: 576px) {
     .home-container { margin: 45px auto; }

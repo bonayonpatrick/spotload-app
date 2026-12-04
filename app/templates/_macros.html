@@ -30,10 +30,14 @@
 {% endmacro %}
 
 {% macro track_row(track, href, source=None) %}
-    <li class="list-group-item track-item">
+    {# score 0 maps to red (hue 0), 100 to green (hue 120); rows without a score (pasted YouTube links) stay plain #}
+    {% set score = track.similarity %}
+    {% set hue = ((score or 0) * 1.2) | round | int %}
+    <li class="list-group-item track-item{{ ' has-similarity' if score is not none }}"{% if score is not none %} style="--sim-bg: hsl({{ hue }}, 85%, 94%); --sim-fg: hsl({{ hue }}, 65%, 28%)"{% endif %}>
         <a href="{{ href }}" class="track-link">
             {{ art(track.album_art_url) }}
             {{ track_info(track) }}
+            {% if score is not none %}<span class="similarity-badge" title="Match score">{{ score }}%</span>{% endif %}
             {% if source %}{{ source_icon(track, source) }}{% endif %}
             <i class="bi bi-chevron-right text-muted ms-2"></i>
         </a>
