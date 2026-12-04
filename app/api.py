@@ -8,7 +8,7 @@ from typing import Callable, Optional
 from flask import Flask, jsonify, render_template, request, send_file
 from werkzeug.exceptions import HTTPException
 
-from .spotload.config import BITRATES, DEFAULT_BITRATE, DEFAULT_FORMAT, logger
+from .spotload.config import BITRATES, DEFAULT_BITRATE, DEFAULT_FORMAT, FALLBACK_MIN_SIMILARITY, logger
 from .spotload.converter import convert
 from .spotload.downloader import download_audio
 from .spotload.exceptions import InvalidPayload, SpotloadError
@@ -74,7 +74,8 @@ def ping():
 def spotify_choose():
     youtube_track = load_track(YoutubeTrack, get_payload(required=False).get("youtube_track"))
     query, tracks, error = run_search(spotify_search)
-    return render_template("spotify_choose.html", search_query=query, tracks=tracks, youtube_track=youtube_track, error=error)
+    show_fallback = bool(youtube_track) and not any((track["similarity"] or 0) >= FALLBACK_MIN_SIMILARITY for track in tracks)
+    return render_template("spotify_choose.html", search_query=query, tracks=tracks, youtube_track=youtube_track, show_fallback=show_fallback, error=error)
 
 
 @app.get("/youtube_choose")

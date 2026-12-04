@@ -68,3 +68,10 @@ def detect_image_mime(data: bytes) -> str:
     if data.startswith(b"\x89PNG"): return "image/png"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP": return "image/webp"
     return "image/jpeg"
+
+from difflib import SequenceMatcher
+
+def similarity(query: str, text: str) -> int:
+    """0-100 for how close `text` is to `query`, ignoring case, punctuation and word order."""
+    normalize = lambda s: " ".join(sorted(re.findall(r"\w+", s.lower())))
+    return round(SequenceMatcher(None, normalize(query), normalize(text)).ratio() * 100)

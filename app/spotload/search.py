@@ -1,27 +1,41 @@
 from typing import Iterator, Optional
 
 from .clients import get_spotify, get_ytm
-from .config import MAX_TRACK_SECONDS
+from .config import MAX_TRACK_SECONDS, MIN_SIMILARITY
 from .models import SpotifyTrack, TrackMetadata, YoutubeTrack
-from .utils import extract_album_id, extract_track_id, extract_video_id
+from .utils import extract_album_id, extract_track_id, extract_video_id, similarity
+
+
+
+def score_tracks(tracks: list, query: str) -> list:
+    """Score every track against the query and drop the poor matches."""
+    for track in tracks: track.similarity = max(similarity(query, track.name), similarity(query, track.title))
+    return [track for track in tracks if track.similarity >= MIN_SIMILARITY]
 
 
 def spotify_search(query: str, max_duration: int = MAX_TRACK_SECONDS) -> list[SpotifyTrack]:
     """Accepts a Spotify track link or a free text search."""
     if not query: return []
-    if track_id := extract_track_id(query): return [SpotifyTrack.from_track(get_spotify().track(track_id))]
+    
+    if track_id := extract_track_id(query):
+        track = SpotifyTrack.from_track(get_spotify().track(track_id))
+        track.similarity = 100  # a pasted link is an exact match
+        return [track]
 
     items = get_spotify().search(q=query).get("tracks", {}).get("items", [])
     tracks = [SpotifyTrack.from_track(item) for item in items if item and item.get("type") == "track" and item.get("id")]
-    return [track for track in tracks if not track.duration or track.duration <= max_duration]
+    tracks = [track for track in tracks if not track.duration or track.duration <= max_duration]
+    return sorted(score_tracks(tracks, query), key=lambda track: -track.similarity)
 
 
 def youtube_search(query: str, max_duration: int = MAX_TRACK_SECONDS) -> list[YoutubeTrack]:
     """Accepts a YouTube link or a free text search (YouTube Music's `get_song` gets blocked on servers, so links are searched by id)."""
     if not query: return []
 
+    video_id = extract_video_id(query)
+
     tracks = []
-    for result in get_ytm().search(extract_video_id(query) or query):
+    for result in get_ytm().search(video_id or query):
         result_type = result.get("resultType")
         if result_type not in ("song", "video"): continue
 
@@ -29,8 +43,9 @@ def youtube_search(query: str, max_duration: int = MAX_TRACK_SECONDS) -> list[Yo
         if not track or not track.artists: continue
         if track.duration and track.duration > max_duration: continue
         tracks.append(track)
-        
-    return sorted(tracks, key=lambda track: not track.is_ytm)  # YouTube Music songs first, videos last
+
+    if not video_id: tracks = score_tracks(tracks, query)
+    return sorted(tracks, key=lambda track: (not track.is_ytm, -(track.similarity or 0)))
 
 # this is experimental and not used by the web app yet
 def best_youtube_match(track: SpotifyTrack, max_delta: int = 5) -> Optional[YoutubeTrack]:

@@ -20,6 +20,8 @@ class Track:
     album_art_url: Optional[str] = None
     duration: Optional[int] = None
 
+    similarity: Optional[int] = None
+
     @property
     def name(self) -> str:
         return f"{concat_comma(self.artists)} - {self.title}" if self.artists else self.title
