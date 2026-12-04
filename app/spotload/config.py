@@ -25,5 +25,5 @@ BITRATES = {"opus": ["128"], "mp3": ["320", "256", "128", "96", "64", "32"]}
 DEFAULT_FORMAT = "opus"
 DEFAULT_BITRATE = "128"
 
-MIN_SIMILARITY = 40  # percent, results below this are dropped
+MIN_SIMILARITY = int(os.environ.get("MIN_SIMILARITY", 20))  # percent, results below this are dropped
 FALLBACK_MIN_SIMILARITY = MIN_SIMILARITY  # the fallback row is hidden when a Spotify result scores at least this
