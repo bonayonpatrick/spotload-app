@@ -1,27 +1,36 @@
 {% extends "choose.html" %}
 {% from "_macros.html" import art, track_info, source_icon, selected_track, track_row, empty_state %}
 
+{% set step = 2 if youtube_track else 1 %}
+
+{% block title %}Choose a Spotify track · SpotLoad{% endblock %}
 {% block selected %}{% if youtube_track %}{{ selected_track("YouTube", youtube_track, "youtube") }}{% endif %}{% endblock %}
-{% block heading %}Choose a Spotify Track{% endblock %}
-{% block subheading %}Search and select the track metadata you want to download.{% endblock %}
+{% block heading %}Choose a Spotify track{% endblock %}
+{% block subheading %}{% if youtube_track %}Pick the Spotify track whose metadata should be used.{% else %}Search and select the track you want to download.{% endif %}{% endblock %}
 
 {% block rows %}
+    {% set scores = tracks | map(attribute='similarity') | select('number') | list %}
+    {% set top = scores | max if scores else none %}
+    {% set ns = namespace(marked=false) %}
     {% for track in tracks %}
+        {% set best = youtube_track and top is not none and top >= 60 and track.similarity == top and not ns.marked %}
+        {% if best %}{% set ns.marked = true %}{% endif %}
         {% if youtube_track %}
-            {{ track_row(track, url_for('build_song', payload={'spotify_track': track, 'youtube_track': youtube_track} | tojson), "spotify") }}
+            {{ track_row(track, url_for('build_song', payload={'spotify_track': track, 'youtube_track': youtube_track} | tojson), "spotify", best) }}
         {% else %}
             {{ track_row(track, url_for('youtube_choose', search=track.artists | join(', ') ~ ' - ' ~ track.title, payload={'spotify_track': track} | tojson), "spotify") }}
         {% endif %}
     {% endfor %}
 
     {% if youtube_track %}
-        <li class="list-group-item track-item">
+        <li class="track-item track-item-skip">
             <a href="{{ url_for('build_song', payload={'youtube_track': youtube_track} | tojson) }}" class="track-link">
-                {{ art(youtube_track.album_art_url) }}{{ track_info(youtube_track) }}
-                <div class="text-end ms-2 text-center">
-                    <i class="bi bi-slash-circle text-muted"></i>
-                    <div class="text-muted fallback-label">Fallback</div>
+                <div class="skip-icon"><i class="bi bi-skip-forward-fill"></i></div>
+                <div class="track-info">
+                    <div class="track-title">None of these? Skip Spotify</div>
+                    <div class="track-sub"><span class="track-artists">Use the YouTube info for tags instead</span></div>
                 </div>
+                <i class="bi bi-chevron-right row-arrow"></i>
             </a>
         </li>
     {% endif %}

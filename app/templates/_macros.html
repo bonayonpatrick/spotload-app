@@ -1,12 +1,16 @@
-{% macro art(url) %}
-    {% if url %}<img src="{{ url }}" alt="" class="track-art me-3" loading="lazy">
-    {% else %}<div class="track-art track-art-empty me-3"><i class="bi bi-music-note"></i></div>{% endif %}
+{% macro art(url, size="md") %}
+    {% if url %}<img src="{{ url }}" alt="" class="track-art track-art-{{ size }}" loading="lazy">
+    {% else %}<div class="track-art track-art-{{ size }} track-art-empty"><i class="bi bi-music-note-beamed"></i></div>{% endif %}
 {% endmacro %}
+
+{% macro duration(seconds) %}{% if seconds %}{{ seconds // 60 }}:{{ '%02d' % (seconds % 60) }}{% endif %}{% endmacro %}
 
 {% macro track_info(track) %}
     <div class="track-info">
-        <h6>{{ track.title }}</h6>
-        <small>{{ track.artists | join(", ") }}</small>
+        <div class="track-title">{{ track.title }}</div>
+        <div class="track-sub">
+            <span class="track-artists">{{ track.artists | join(", ") or "Unknown artist" }}</span>
+        </div>
     </div>
 {% endmacro %}
 
@@ -18,53 +22,64 @@
     {% else %}
         {% set icon, label = "youtube", "YouTube" %}
     {% endif %}
+    <img src="{{ url_for('static', filename='icons/' ~ icon ~ '.svg') }}" alt="{{ label }}" title="{{ label }}" class="source-icon">
+{% endmacro %}
 
-    <img src="{{ url_for('static', filename='icons/' ~ icon ~ '.svg') }}" alt="{{ label }}" title="{{ label }}" class="track-icon">
+{# Three-step progress: current is 1, 2 or 3 #}
+{% macro stepper(current) %}
+    <ol class="stepper" aria-label="Progress">
+        {% for label in ["Find track", "Match audio", "Download"] %}
+            {% set n = loop.index %}
+            <li class="step {{ 'is-done' if n < current else ('is-current' if n == current else '') }}"{% if n == current %} aria-current="step"{% endif %}>
+                <span class="step-dot">{% if n < current %}<i class="bi bi-check-lg"></i>{% else %}{{ n }}{% endif %}</span>
+                <span class="step-label">{{ label }}</span>
+            </li>
+        {% endfor %}
+    </ol>
 {% endmacro %}
 
 {% macro selected_track(label, track, source) %}
-    <div class="selected-track">
-        <div class="selected-label"><i class="bi bi-check-circle-fill text-success me-1"></i>Selected {{ label }} Track</div>
-        <div class="d-flex align-items-center">{{ art(track.album_art_url) }}{{ track_info(track) }}{{ source_icon(track, source) }}</div>
-    </div>
+    <section class="selected-track">
+        <div class="selected-head">
+            <span class="selected-label"><i class="bi bi-check-circle-fill"></i>{{ label }} track selected</span>
+            <button type="button" class="link-btn" data-back><i class="bi bi-arrow-left"></i> Change</button>
+        </div>
+        <div class="selected-body">{{ art(track.album_art_url, "sm") }}{{ track_info(track) }}{{ source_icon(track, source) }}</div>
+    </section>
 {% endmacro %}
 
-{% macro track_row(track, href, source=None) %}
-    {# score 0 maps to red (hue 0), 100 to green (hue 120); rows without a score (pasted YouTube links) stay plain #}
+{# best: highlights the most likely match. Score colour (red to green) becomes a subtle accent bar #}
+{% macro track_row(track, href, source=None, best=False) %}
     {% set score = track.similarity %}
     {% set hue = ((score or 0) * 1.2) | round | int %}
-    <li class="list-group-item track-item{{ ' has-similarity' if score is not none }}"{% if score is not none %} style="--sim-bg: hsl({{ hue }}, 85%, 94%); --sim-fg: hsl({{ hue }}, 65%, 28%)"{% endif %}>
+    <li class="track-item{{ ' has-similarity' if score is not none }}"{% if score is not none %} style="--sim: hsl({{ hue }}, 80%, 55%)"{% endif %}>
         <a href="{{ href }}" class="track-link">
             {{ art(track.album_art_url) }}
             {{ track_info(track) }}
-            {% if score is not none %}
-                <!-- <span class="similarity-badge" title="Match score">{{ score }}%</span> -->
-            {% endif %}
+            {% if best %}<span class="pill pill-best"><i class="bi bi-stars"></i>Best match</span>{% endif %}
             {% if source %}{{ source_icon(track, source) }}{% endif %}
-            <i class="bi bi-chevron-right text-muted ms-2"></i>
+            <i class="bi bi-chevron-right row-arrow"></i>
         </a>
     </li>
 {% endmacro %}
 
 {% macro empty_state(query) %}
-    <li class="list-group-item empty-state">
-        <i class="bi bi-music-note-list fs-1 d-block mb-2"></i>
-        {% if query %}<h6>No tracks found</h6><small>Try searching for another song or artist.</small>
-        {% else %}<h6>Search for a track</h6><small>Type a song or artist, or paste a link above.</small>{% endif %}
+    <li class="empty-state">
+        <div class="empty-icon"><i class="bi {{ 'bi-emoji-neutral' if query else 'bi-search' }}"></i></div>
+        {% if query %}<h3>No tracks found</h3><p>Try a different song or artist, or check the spelling.</p>
+        {% else %}<h3>Search for a track</h3><p>Type a song or artist, or paste a link above.</p>{% endif %}
     </li>
 {% endmacro %}
 
-{% macro option_card(href, icon, color, title, description) %}
-    <div class="col-12">
-        <a href="{{ href }}" class="option-card">
-            <div class="option-icon {{ color }}">
-                <img src="{{ url_for('static', filename='icons/' ~ icon ~ '.svg') }}" alt="" width="26" height="26">
-            </div>
-            <div class="option-content">
-                <div class="option-title">{{ title }}</div>
-                <p class="option-description">{{ description }}</p>
-            </div>
-            <i class="bi bi-chevron-right option-arrow"></i>
-        </a>
-    </div>
+{% macro option_card(href, icon, color, title, description, tag) %}
+    <a href="{{ href }}" class="option-card {{ color }}">
+        <div class="option-icon">
+            <img src="{{ url_for('static', filename='icons/' ~ icon ~ '.svg') }}" alt="" width="28" height="28">
+        </div>
+        <div class="option-content">
+            <div class="option-title">{{ title }}</div>
+            <p class="option-description">{{ description }}</p>
+        </div>
+        <span class="option-go"><i class="bi bi-arrow-right"></i></span>
+    </a>
 {% endmacro %}

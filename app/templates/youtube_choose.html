@@ -1,14 +1,22 @@
 {% extends "choose.html" %}
 {% from "_macros.html" import selected_track, track_row, empty_state %}
 
+{% set step = 2 if spotify_track else 1 %}
+
+{% block title %}Choose a YouTube track · SpotLoad{% endblock %}
 {% block selected %}{% if spotify_track %}{{ selected_track("Spotify", spotify_track, "spotify") }}{% endif %}{% endblock %}
-{% block heading %}Choose a YouTube Track{% endblock %}
-{% block subheading %}Search and select the audio source you want to use.{% endblock %}
+{% block heading %}Choose a YouTube track{% endblock %}
+{% block subheading %}{% if spotify_track %}Pick the version you want the audio from.{% else %}Search and select the audio source you want to use.{% endif %}{% endblock %}
 
 {% block rows %}
+    {% set scores = tracks | map(attribute='similarity') | select('number') | list %}
+    {% set top = scores | max if scores else none %}
+    {% set ns = namespace(marked=false) %}
     {% for track in tracks %}
+        {% set best = spotify_track and top is not none and top >= 60 and track.similarity == top and not ns.marked %}
+        {% if best %}{% set ns.marked = true %}{% endif %}
         {% if spotify_track %}
-            {{ track_row(track, url_for('build_song', payload={'spotify_track': spotify_track, 'youtube_track': track} | tojson), "youtube") }}
+            {{ track_row(track, url_for('build_song', payload={'spotify_track': spotify_track, 'youtube_track': track} | tojson), "youtube", best) }}
         {% else %}
             {{ track_row(track, url_for('spotify_choose', search=track.artists | join(', ') ~ ' - ' ~ track.title, payload={'youtube_track': track} | tojson), "youtube") }}
         {% endif %}

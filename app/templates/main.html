@@ -2,16 +2,21 @@
 {% from "_macros.html" import option_card %}
 
 {% block content %}
-<main class="home-container">
-    <div class="hero">
-        <div class="hero-icon"><i class="bi bi-music-note-list"></i></div>
-        <h1>What do you want to convert?</h1>
-        <p>Choose a music platform to get started.</p>
-    </div>
+<main class="page home">
+    <section class="hero">
+        <h1>Any track.<br><span class="grad-text">Perfectly tagged.</span></h1>
+        <p>Match a song across Spotify and YouTube, then download it with clean titles, album art and metadata.</p>
+    </section>
 
-    <div class="row g-3">
-        {{ option_card(url_for('spotify_choose'), "spotify", "spotify-icon", "Spotify to YouTube", "Find your Spotify track on YouTube and download it.") }}
-        {{ option_card(url_for('youtube_choose'), "youtube", "youtube-icon", "YouTube to Spotify", "Find your YouTube track on Spotify and download it.") }}
-    </div>
+    <section class="options" aria-label="Choose where to start">
+        {{ option_card(url_for('spotify_choose'), "spotify", "is-spotify", "Start from Spotify", "Pick your track on Spotify, we'll find the audio on YouTube.") }}
+        {{ option_card(url_for('youtube_choose'), "youtube", "is-youtube", "Start from YouTube", "Pick the audio on YouTube, we'll find the Spotify metadata.") }}
+    </section>
+
+    <section class="how" aria-label="How it works">
+        <div class="how-item"><span class="how-num">1</span><div><strong>Find</strong><span>Search or paste a link</span></div></div>
+        <div class="how-item"><span class="how-num">2</span><div><strong>Match</strong><span>Pick the best source</span></div></div>
+        <div class="how-item"><span class="how-num">3</span><div><strong>Download</strong><span>Choose quality, done</span></div></div>
+    </section>
 </main>
 {% endblock %}

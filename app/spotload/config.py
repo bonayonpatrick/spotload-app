@@ -21,7 +21,7 @@ CONVERT_TIMEOUT = int(os.environ.get("CONVERT_TIMEOUT", 30))  # max seconds to w
 DOWNLOAD_TIMEOUT = int(os.environ.get("DOWNLOAD_TIMEOUT", 120))  # max seconds for aria2c
 MAX_TRACK_SECONDS = 60 * 10  # search results longer than this are skipped
 
-BITRATES = {"opus": ["128"], "mp3": ["320", "256", "128", "96", "64", "32"]}
+BITRATES = {"opus": ["128"], "mp3": ["320", "256", "128"]}
 DEFAULT_FORMAT = "opus"
 DEFAULT_BITRATE = "128"
 

@@ -1,27 +1,35 @@
 {% extends "base.html" %}
+{% from "_macros.html" import stepper %}
 
-{# Layout shared by the Spotify and YouTube search pages. #}
+{# Layout shared by the Spotify and YouTube search pages. Set `step` (1 or 2) in the child. #}
 {% block content %}
-<div class="main-container">
-    {% block selected %}{% endblock %}
-    
-    <h1 class="page-title text-center mb-2">{% block heading %}{% endblock %}</h1>
-    <p class="text-center text-muted mb-4">{% block subheading %}{% endblock %}</p>
+<main class="page">
+    {{ stepper(step) }}
 
-    <form id="searchForm" class="search-box d-flex mb-4">
-        <input type="text" class="form-control" id="searchInput" placeholder="Search songs, artists..." value="{{ search_query }}" maxlength="200" autocomplete="off" aria-label="Search">
-        <button type="submit" class="btn btn-primary" aria-label="Search"><i class="bi bi-search"></i></button>
+    {% block selected %}{% endblock %}
+
+    <header class="page-head">
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p>{% block subheading %}{% endblock %}</p>
+    </header>
+
+    <form id="searchForm" class="search-box" role="search">
+        <input type="text" id="searchInput" placeholder="Search songs, artists or paste a link" value="{{ search_query }}" maxlength="200" autocomplete="off" enterkeyhint="search" aria-label="Search"{% if not tracks %} autofocus{% endif %}>
+        <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear search" hidden><i class="bi bi-x-circle-fill"></i></button>
+        <button type="submit" class="btn btn-primary btn-search" aria-label="Search"><i class="bi bi-search"></i></button>
     </form>
 
-    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+    {% if error %}<div class="alert" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error }}</span></div>{% endif %}
 
-    <div class="d-flex align-items-center justify-content-between mb-2">
-        <h6 class="fw-bold mb-0">Search Results</h6>
-        <small class="text-muted">{{ tracks | length }} tracks</small>
+    {% if tracks %}
+    <div class="results-head">
+        <h2>Results</h2>
+        <span class="count">{{ tracks | length }} {{ "track" if tracks | length == 1 else "tracks" }}</span>
     </div>
+    {% endif %}
 
-    <ul class="list-group track-list">{% block rows %}{% endblock %}</ul>
-</div>
+    <ul class="track-list" id="trackList">{% block rows %}{% endblock %}</ul>
+</main>
 {% endblock %}
 
 {% block scripts %}
